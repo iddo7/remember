@@ -21,6 +21,7 @@ DEFAULT_CONFIG = {
     "gc_min_accesses": 3,
     "max_always_count": 10,
     "max_index_only_count": 50,
+    "max_memory_tokens": 2000,
 }
 
 
@@ -191,6 +192,17 @@ def update_file_fm(fp, updates):
 # ── Commands ──────────────────────────────────────────────────────────────────
 
 def cmd_write(args, conn, memories_dir):
+    cfg, _ = load_config()
+    max_tokens = cfg.get("max_memory_tokens", DEFAULT_CONFIG["max_memory_tokens"])
+    estimated_tokens = len(args.content) // 4
+    if estimated_tokens > max_tokens:
+        print(
+            f"error: content too large ({estimated_tokens} estimated tokens, max {max_tokens}). "
+            f"Split into smaller memories or summarize.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     mem_id = secrets.token_hex(3)
     triggers = [t.strip() for t in args.triggers.split(",")] if args.triggers else []
     now = int(time.time())

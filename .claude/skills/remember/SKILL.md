@@ -36,6 +36,8 @@ urgency tiers.
 
 All `<id>` arguments accept a prefix (first 4+ chars).
 
+All commands exit 0 on success, 1 on error, with a clear message to stderr — run them directly, no error-guard needed.
+
 ## Tiers
 
 | Tier | Session-init behaviour |
