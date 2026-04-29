@@ -82,6 +82,22 @@ Avoid generic words (`important`, `note`, `info`).
 - Demote memories to `on_search` when they're no longer actively relevant
 - `forget` memories that are outright wrong or fully superseded
 
+### Updating stale memories
+
+When you encounter a memory whose content conflicts with current observed state
+(code, files, git log), **update it immediately** — don't silently act on stale
+facts. The pattern:
+
+```bash
+./remember write --name "<same-or-updated-name>" --tier <tier> \
+  --triggers "<triggers>" --replaces <old-id> "<new content>"
+```
+
+Use `--replaces` so the old entry is atomically removed. If only a field
+changed (tier, triggers), prefer `./remember tier` or re-writing rather than
+leaving two copies. After updating, note to the user that the memory was stale
+and has been refreshed.
+
 ## Memory file format
 
 ```markdown
