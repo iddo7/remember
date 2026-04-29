@@ -1,0 +1,7 @@
+{
+  "memories_dir": "./memories",
+  "gc_max_age_days": 90,
+  "gc_min_accesses": 3,
+  "max_always_count": 10,
+  "max_index_only_count": 50
+}

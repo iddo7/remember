@@ -1,0 +1,92 @@
+---
+name: remember
+argument-hint: "[write|get|search|forget|list|gc] [args]"
+description: >
+  Manage persistent agent memories using the remember CLI. Use this when you
+  need to save knowledge for future sessions, retrieve a stored memory, search
+  for relevant context, or clean up stale entries. Trigger on phrases like
+  "remember this", "save this for later", "what do you know about X", or
+  "forget that".
+---
+
+# remember — agent memory management
+
+`remember` is a CLI tool giving agents self-managed persistent memory. Memories
+are markdown files with frontmatter, indexed by SQLite, and retrieved at three
+urgency tiers.
+
+## CLI reference
+
+```
+./remember write --name <name> --tier <tier> --triggers <t1,t2> "<content>"
+./remember get <id>
+./remember search "<query>"
+./remember forget <id>
+./remember tier <id> <tier>
+./remember list
+./remember session-init
+./remember gc [--dry-run]
+./remember rebuild-index
+./remember init
+```
+
+All `<id>` arguments accept a prefix (first 4+ chars).
+
+## Tiers
+
+| Tier | Session-init behaviour |
+|------|------------------------|
+| `always` | Full content injected every session. Use for critical invariants (≤10). |
+| `index_only` | ID + name + triggers shown; agent fetches full body on demand. Use for reference knowledge (≤50). |
+| `on_search` | Invisible at session start; surfaced only by `search`. Use for historical/archival entries. |
+
+## When to write a memory
+
+Write a memory when you learn something that will matter in a future session and
+is NOT already obvious from reading the code or git history:
+
+- A non-obvious architectural decision and its reason
+- A constraint that isn't documented anywhere
+- A gotcha or footgun that bit you during work
+- A recurring preference the user has expressed
+- Context about an ongoing initiative (deadline, owner, motivation)
+
+**Don't write** memories for things derivable from the codebase, git log, or
+existing docs.
+
+## When to retrieve
+
+- At session start: `session-init` is auto-injected via hook — read the index
+- When working on something where a trigger word matches: `./remember search "<keyword>"`
+- When the session-init index shows a relevant `index_only` entry: `./remember get <id>`
+
+## Choosing triggers
+
+Triggers drive search ranking. Use:
+- Technical terms directly related to the content (`auth`, `payment`, `migration`)
+- File or module names if the memory is scoped to them
+- Action words if relevant (`refactor`, `deploy`, `freeze`)
+
+Avoid generic words (`important`, `note`, `info`).
+
+## Lifecycle management
+
+- Run `./remember gc --dry-run` periodically to see stale candidates
+- Use `--replaces <id>` on `write` to atomically supersede an old memory
+- Demote memories to `on_search` when they're no longer actively relevant
+- `forget` memories that are outright wrong or fully superseded
+
+## Memory file format
+
+```markdown
+---
+id: a3f9b2
+name: auth-session-tokens
+tier: index_only
+triggers: ["auth", "session", "middleware"]
+created: 1745000000
+last_accessed: 1745000000
+access_count: 0
+---
+Body content here.
+```
