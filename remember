@@ -397,6 +397,16 @@ def cmd_session_init(args, conn, memories_dir):
             print(f"[{row['id']}] {row['name']:<40} triggers: {trig_str}")
 
 
+CLAUDE_MD_SNIPPET = """\
+
+## Memory
+
+At the start of each session, run `./remember session-init` and read the output \
+before doing anything else. For `index_only` entries that seem relevant to the \
+current task, fetch the full body with `./remember get <id>`.\
+"""
+
+
 def cmd_init(args, root):
     cfg_path = root / CONFIG_FILENAME
     if cfg_path.exists():
@@ -412,6 +422,20 @@ def cmd_init(args, root):
     print(f"Initialized remember in {root}")
     print(f"  Config:   {cfg_path.relative_to(root)}")
     print(f"  Memories: {memories_dir.relative_to(root)}/")
+
+    claude_md = root / "CLAUDE.md"
+    try:
+        answer = input("\nAdd session-init instruction to CLAUDE.md? [Y/n] ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        answer = "n"
+
+    if answer in ("", "y", "yes"):
+        if claude_md.exists():
+            claude_md.write_text(claude_md.read_text() + CLAUDE_MD_SNIPPET + "\n")
+            print(f"  Updated:  CLAUDE.md")
+        else:
+            claude_md.write_text("# CLAUDE.md\n" + CLAUDE_MD_SNIPPET + "\n")
+            print(f"  Created:  CLAUDE.md")
 
 
 def cmd_rebuild_index(args, conn, memories_dir):

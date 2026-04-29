@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Memory
+
+At the start of each session, run `./remember session-init` and read the output before doing anything else. For `index_only` entries that seem relevant to the current task, fetch the full body with `./remember get <id>`.
+
 ## What this is
 
 `remember` is a single-file Python CLI (`./remember`) that gives AI agents self-managed persistent memory. No build step, no dependencies beyond Python stdlib. Run it directly: `python3 remember <command>` or `./remember <command>`.

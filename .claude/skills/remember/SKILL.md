@@ -2,14 +2,18 @@
 name: remember
 argument-hint: "[write|get|search|forget|list|gc] [args]"
 description: >
-  Manage persistent agent memories using the remember CLI. Use this when you
-  need to save knowledge for future sessions, retrieve a stored memory, search
-  for relevant context, or clean up stale entries. Trigger on phrases like
-  "remember this", "save this for later", "what do you know about X", or
-  "forget that".
+  Manage persistent agent memories using the remember CLI. ALWAYS trigger when
+  the user says "remember X" or "remember this" — treat it as an explicit
+  instruction to write a memory immediately, without asking for confirmation.
+  Also trigger on: "save this for later", "what do you know about X",
+  "forget that", "what did we decide about X".
 ---
 
 # remember — agent memory management
+
+> **"remember X"** — when the user says this, write a memory immediately.
+> Pick an appropriate name, tier, and triggers; confirm with the ID returned.
+> Do not ask "are you sure" or "what tier" — just write it.
 
 `remember` is a CLI tool giving agents self-managed persistent memory. Memories
 are markdown files with frontmatter, indexed by SQLite, and retrieved at three
